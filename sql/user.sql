@@ -1,6 +1,0 @@
-CREATE TABLE uzivatele (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    jmeno VARCHAR(100) NOT NULL,
-    email VARCHAR(255) UNIQUE,
-    vytvoreno DATE DEFAULT (CURRENT_DATE)
-);
