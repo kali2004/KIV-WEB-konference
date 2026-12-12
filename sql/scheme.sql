@@ -7,7 +7,7 @@ CREATE TABLE users(
     password_hash VARCHAR(255) NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
     role  ENUM('author', 'reviewer', 'admin', 'superadmin') NOT NULL DEFAULT 'author',
-    is_blocked BOOL NOT NULL DEFAULT FALSE,
+    is_blocked BOOLEAN NOT NULL DEFAULT FALSE,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 )CHARACTER SET utf8mb4 COLLATE utf8mb4_czech_ci;
 

@@ -1,0 +1,9 @@
+{
+    "name": "student/konference",
+    "description": "Semestralni prace",
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    }
+}
