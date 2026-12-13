@@ -3,6 +3,8 @@ use App\Core\View;
 
 $currentPage = $_GET['page'] ?? 'home';
 $isLoggedIn  = isset($_SESSION['user_id']);
+$role        = $_SESSION['role'] ?? '';
+$isAdmin     = in_array($role, ['admin', 'superadmin'], true);
 ?>
 <header>
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
@@ -20,15 +22,29 @@ $isLoggedIn  = isset($_SESSION['user_id']);
                             Publikované příspěvky
                         </a>
                     </li>
+                    <?php if ($isAdmin): ?>
+                        <li class="nav-item">
+                            <a class="nav-link <?= $currentPage === 'admin_users' ? 'active' : '' ?>" href="index.php?page=admin_users">
+                                Manage Users
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <?= $currentPage === 'admin_papers' ? 'active' : '' ?>" href="index.php?page=admin_papers">
+                                Manage Papers & Reviews
+                            </a>
+                        </li>
+                    <?php endif; ?>
                 </ul>
 
                 <ul class="navbar-nav ms-auto">
                     <?php if ($isLoggedIn): ?>
                         <li class="nav-item">
-                            <span class="navbar-text text-light me-3">
-                                <?= View::e($_SESSION['username'] ?? '') ?>
-                                (<?= View::e($_SESSION['role'] ?? '') ?>)
-                            </span>
+                            <a class="nav-link" href="index.php?page=my_papers">
+                                <span class="navbar-text text-light me-3">
+                                    <?= View::e($_SESSION['username'] ?? '') ?>
+                                    (<?= View::e($_SESSION['role'] ?? '') ?>)
+                                </span>
+                            </a>
                         </li>
                         <li class="nav-item">
                             <a class="btn btn-outline-light btn-sm mt-1" href="index.php?page=logout">Odhlásit se</a>
@@ -46,6 +62,8 @@ $isLoggedIn  = isset($_SESSION['user_id']);
                         </li>
                     <?php endif; ?>
                 </ul>
+
+                
             </div>
         </div>
     </nav>

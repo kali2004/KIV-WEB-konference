@@ -40,4 +40,89 @@ class PaperModel
 
         return $stmt->fetchAll();
     }
+
+    public function createPaper(int $authorId, string $title, string $abstract, string $pdfStoredName, string $pdfOriginalName): int
+    {
+        $sql = "INSERT INTO papers (author_id, title, abstract, pdf_stored_name, pdf_original_name)
+                VALUES (:author_id, :title, :abstract, :pdf_stored_name, :pdf_original_name)";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([
+            ':author_id'         => $authorId,
+            ':title'             => $title,
+            ':abstract'          => $abstract,
+            ':pdf_stored_name'   => $pdfStoredName,
+            ':pdf_original_name' => $pdfOriginalName,
+        ]);
+
+        return (int) $this->pdo->lastInsertId();
+    }
+
+    public function getPapersByAuthor(int $authorId): array
+    {
+        $sql = "SELECT id, title, abstract, pdf_stored_name, pdf_original_name, status, created_at
+                FROM papers
+                WHERE author_id = :author_id
+                ORDER BY created_at DESC";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([':author_id' => $authorId]);
+
+        return $stmt->fetchAll();
+    }
+
+    public function getPaperById(int $id): ?array
+    {
+        $sql = "SELECT id, author_id, title, abstract, pdf_stored_name, pdf_original_name, status, created_at
+                FROM papers
+                WHERE id = :id
+                LIMIT 1";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([':id' => $id]);
+        $paper = $stmt->fetch();
+
+        return $paper ?: null;
+    }
+
+    public function updatePaper(int $id, string $title, string $abstract, ?string $pdfStoredName = null, ?string $pdfOriginalName = null): void
+    {
+        if ($pdfStoredName !== null && $pdfOriginalName !== null) {
+            $sql = "UPDATE papers
+                    SET title = :title,
+                        abstract = :abstract,
+                        pdf_stored_name = :pdf_stored_name,
+                        pdf_original_name = :pdf_original_name
+                    WHERE id = :id";
+
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->execute([
+                ':id'                => $id,
+                ':title'             => $title,
+                ':abstract'          => $abstract,
+                ':pdf_stored_name'   => $pdfStoredName,
+                ':pdf_original_name' => $pdfOriginalName,
+            ]);
+        } else {
+            $sql = "UPDATE papers
+                    SET title = :title,
+                        abstract = :abstract
+                    WHERE id = :id";
+
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->execute([
+                ':id'       => $id,
+                ':title'    => $title,
+                ':abstract' => $abstract,
+            ]);
+        }
+    }
+
+    public function deletePaper(int $id): void
+    {
+        $sql = "DELETE FROM papers WHERE id = :id";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([':id' => $id]);
+    }
 }

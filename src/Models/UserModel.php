@@ -70,4 +70,43 @@ class UserModel
 
         return $user ?: null;
     }
+
+    public function getAllUsers(string $search = ''): array
+    {
+        if ($search !== '') {
+            $sql = "SELECT id, username, email, role, is_blocked, created_at
+                    FROM users
+                    WHERE username LIKE :search_user OR email LIKE :search_email
+                    ORDER BY id ASC";
+
+            $stmt = $this->pdo->prepare($sql);
+            $pattern = '%' . $search . '%';
+            $stmt->execute([
+                ':search_user'  => $pattern,
+                ':search_email' => $pattern, 
+            ]);
+
+            return $stmt->fetchAll();
+        }
+
+        $sql = "SELECT id, username, email, role, is_blocked, created_at
+                FROM users
+                ORDER BY id ASC";
+
+        return $this->pdo->query($sql)->fetchAll();
+    }
+
+    public function updateRole(int $userId, string $role): void
+    {
+        $sql = "UPDATE users SET role = :role WHERE id = :id";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([':role' => $role, ':id' => $userId]);
+    }
+
+    public function setBlocked(int $userId, int $isBlocked): void
+    {
+        $sql = "UPDATE users SET is_blocked = :is_blocked WHERE id = :id";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([':is_blocked' => $isBlocked, ':id' => $userId]);
+    }
 }
