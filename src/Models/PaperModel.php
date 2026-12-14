@@ -125,4 +125,21 @@ class PaperModel
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':id' => $id]);
     }
+
+    public function getAllPapersWithAuthors(): array
+    {
+        $sql = "SELECT p.id, p.author_id, p.title, p.pdf_original_name, p.status, p.created_at, u.username AS author_name
+                FROM papers p
+                JOIN users u ON p.author_id = u.id
+                ORDER BY p.created_at DESC";
+
+        return $this->pdo->query($sql)->fetchAll();
+    }
+
+    public function updateStatus(int $paperId, string $status): void
+    {
+        $sql = "UPDATE papers SET status = :status WHERE id = :id";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([':status' => $status, ':id' => $paperId]);
+    }
 }

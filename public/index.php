@@ -30,6 +30,7 @@ use App\Controllers\HomeController;
 use App\Controllers\AuthController;
 use App\Controllers\PaperController;
 use App\Controllers\AdminController;
+use App\Controllers\ReviewController;
 
 // 2. Read the requested route (default to 'home' if ?page is missing)
 $page = $_GET['page'] ?? 'home';
@@ -48,6 +49,10 @@ $routes = [
     'admin_panel'    => [AdminController::class, 'admin_panel'],
     'admin_user_role'  => [AdminController::class, 'changeRole'],
     'admin_user_block' => [AdminController::class, 'toggleBlock'],
+    'admin_papers'     => [AdminController::class, 'papers'],
+    'my_reviews'    => [ReviewController::class, 'myReviews'],
+    'review_submit' => [ReviewController::class, 'submit'],
+    'admin_assign_reviewer'=> [AdminController::class, 'assignReviewer'],
 ];
 
 // 4. Dispatch or return 404

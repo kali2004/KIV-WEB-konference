@@ -128,6 +128,7 @@ class PaperController
     {
         $id = (int) ($_GET['id'] ?? 0);
         $paper = $this->paperModel->getPaperById($id);
+        $reviewModel = new \App\Models\ReviewModel();
 
         if ($paper === null) {
             http_response_code(404);
@@ -135,14 +136,15 @@ class PaperController
             exit;
         }
 
-        // Kontrola oprávnění: veřejný jen pokud je 'published', jinak jen autor, recenzent nebo admin
+        // Kontrola oprávnění: jestli je user reviewer u papíru
         $userId = (int) ($_SESSION['user_id'] ?? 0);
         $role   = $_SESSION['role'] ?? '';
         $isOwner = ($userId > 0 && (int) $paper['author_id'] === $userId);
         $isAdmin = in_array($role, ['admin', 'superadmin'], true);
+        $isAssignedReviewer = ($userId > 0 && $reviewModel->isReviewerAssigned($id, $userId));
 
-        if ($paper['status'] !== 'published' && !$isOwner && !$isAdmin) {
-            // (Později sem doplníš ještě kontrolu, zda je uživatel přiřazený recenzent)
+        if ($paper['status'] !== 'published' && !$isOwner && !$isAdmin && !$isAssignedReviewer) {
+
             http_response_code(403);
             echo 'Nemáte oprávnění stáhnout tento soubor.';
             exit;

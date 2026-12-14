@@ -109,4 +109,14 @@ class UserModel
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':is_blocked' => $isBlocked, ':id' => $userId]);
     }
+
+    public function getActiveReviewers(): array
+    {
+        $sql = "SELECT id, username, email
+                FROM users
+                WHERE role = 'reviewer' AND is_blocked = 0
+                ORDER BY username ASC";
+
+        return $this->pdo->query($sql)->fetchAll();
+    }
 }

@@ -24,13 +24,20 @@ $isAdmin     = in_array($role, ['admin', 'superadmin'], true);
                     </li>
                     <?php if ($isAdmin): ?>
                         <li class="nav-item">
-                            <a class="nav-link <?= $currentPage === 'admin_users' ? 'active' : '' ?>" href="index.php?page=admin_users">
+                            <a class="nav-link <?= $currentPage === 'admin_panel' ? 'active' : '' ?>" href="index.php?page=admin_panel">
                                 Manage Users
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link <?= $currentPage === 'admin_papers' ? 'active' : '' ?>" href="index.php?page=admin_papers">
                                 Manage Papers & Reviews
+                            </a>
+                        </li>
+                    <?php endif; ?>
+                    <?php if (($_SESSION['role'] ?? '') === 'reviewer'): ?>
+                        <li class="nav-item">
+                            <a class="nav-link <?= $currentPage === 'my_reviews' ? 'active' : '' ?>" href="index.php?page=my_reviews">
+                                Moje recenze
                             </a>
                         </li>
                     <?php endif; ?>

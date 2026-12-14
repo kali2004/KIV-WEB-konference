@@ -65,7 +65,7 @@ class AdminController
 
         // 1. Zákaz odebrání/změny role sobě samému
         if ($targetUserId <= 0 || $targetUserId === (int) $_SESSION['user_id']) {
-            header('Location: index.php?page=admin_users');
+            header('Location: index.php?page=admin_panel');
             exit;
         }
 
@@ -79,7 +79,7 @@ class AdminController
 
         $this->userModel->updateRole($targetUserId, $newRole);
 
-        header('Location: index.php?page=admin_users');
+        header('Location: index.php?page=admin_panel');
         exit;
     }
 
@@ -101,7 +101,7 @@ class AdminController
 
         // 1. Zákaz zablokování vlastního účtu
         if ($targetUserId <= 0 || $targetUserId === (int) $_SESSION['user_id']) {
-            header('Location: index.php?page=admin_users');
+            header('Location: index.php?page=admin_panel');
             exit;
         }
 
@@ -110,7 +110,95 @@ class AdminController
 
         $this->userModel->setBlocked($targetUserId, $normalizedBlocked);
 
-        header('Location: index.php?page=admin_users');
+        header('Location: index.php?page=admin_panel');
+        exit;
+    }
+
+    public function papers(): void
+    {
+        $this->requireAdmin();
+
+        $paperModel  = new \App\Models\PaperModel();
+        $reviewModel = new \App\Models\ReviewModel();
+
+        $papers    = $paperModel->getAllPapersWithAuthors();
+        $reviewers = $this->userModel->getActiveReviewers();
+
+        // Attach assigned reviews and completed count to each paper
+        foreach ($papers as &$paper) {
+            $paperId = (int) $paper['id'];
+            $paper['reviews']         = $reviewModel->getReviewsByPaper($paperId);
+            $paper['completed_count'] = $reviewModel->countCompletedReviews($paperId);
+        }
+        unset($paper);
+
+        View::render('papers', [
+            'title'     => 'Manage Papers & Reviews',
+            'papers'    => $papers,
+            'reviewers' => $reviewers,
+        ]);
+    }
+
+    public function assignReviewer(): void
+    {
+        $this->requireAdmin();
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            exit;
+        }
+
+        $paperId    = (int) ($_POST['paper_id'] ?? 0);
+        $reviewerId = (int) ($_POST['reviewer_id'] ?? 0);
+
+        $paperModel = new \App\Models\PaperModel();
+        $paper      = $paperModel->getPaperById($paperId);
+        $reviewer   = $this->userModel->findById($reviewerId);
+
+        // Validate existence, reviewer role, and prevent author self-review
+        if (
+            $paper !== null
+            && $reviewer !== null
+            && $reviewer['role'] === 'reviewer'
+            && (int) $reviewer['is_blocked'] === 0
+            && (int) $paper['author_id'] !== $reviewerId
+        ) {
+            $reviewModel = new \App\Models\ReviewModel();
+            $reviewModel->assignReviewer($paperId, $reviewerId, $_SESSION['user_id']);
+        }
+
+        header('Location: index.php?page=admin_papers');
+        exit;
+    }
+
+    public function decidePaper(): void
+    {
+        $this->requireAdmin();
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            exit;
+        }
+
+        $paperId   = (int) ($_POST['paper_id'] ?? 0);
+        $newStatus = trim((string) ($_POST['status'] ?? ''));
+
+        if (!in_array($newStatus, ['published', 'rejected'], true)) {
+            http_response_code(400);
+            exit;
+        }
+
+        $reviewModel = new \App\Models\ReviewModel();
+        if ($reviewModel->countCompletedReviews($paperId) < 3) {
+            http_response_code(400);
+            echo 'At least 3 completed reviews are required before making a final decision.';
+            exit;
+        }
+
+        $paperModel = new \App\Models\PaperModel();
+        $paperModel->updateStatus($paperId, $newStatus);
+
+        header('Location: index.php?page=admin_papers');
         exit;
     }
 }

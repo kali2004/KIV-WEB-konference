@@ -9,7 +9,7 @@ $search = (string) ($_GET['q'] ?? '');
     <h1 class="mb-0">Správa uživatelů</h1>
 
     <form action="index.php" method="GET" class="d-flex gap-2">
-        <input type="hidden" name="page" value="admin_users">
+        <input type="hidden" name="page" value="admin_panel">
         <input
             type="text"
             name="q"
@@ -19,7 +19,7 @@ $search = (string) ($_GET['q'] ?? '');
         >
         <button type="submit" class="btn btn-outline-primary">Hledat</button>
         <?php if ($search !== ''): ?>
-            <a href="index.php?page=admin_users" class="btn btn-outline-secondary">Zrušit</a>
+            <a href="index.php?page=admin_panel" class="btn btn-outline-secondary">Zrušit</a>
         <?php endif; ?>
     </form>
 </div>
