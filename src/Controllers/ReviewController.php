@@ -4,14 +4,17 @@ namespace App\Controllers;
 
 use App\Core\View;
 use App\Models\ReviewModel;
+use App\Models\PaperModel;
 
 class ReviewController
 {
     private ReviewModel $reviewModel;
+    private PaperModel $paperModel;
 
     public function __construct()
     {
         $this->reviewModel = new ReviewModel();
+        $this->paperModel = new PaperModel();
     }
 
     /**
@@ -62,29 +65,35 @@ class ReviewController
         }
 
         $reviewerId  = (int) $_SESSION['user_id'];
-        $reviewId    = (int) ($_POST['review_id'] ?? 0);
+        $paperId     = (int) ($_POST['paper_id'] ?? 0);
         $originality = (int) ($_POST['score_originality'] ?? 0);
         $quality     = (int) ($_POST['score_quality'] ?? 0);
         $relevance   = (int) ($_POST['score_relevance'] ?? 0);
         $comment     = trim((string) ($_POST['comment'] ?? ''));
 
+        // 1. Ověření existence článku
+        $paper = $this->paperModel->getPaperById($paperId);
+        if ($paper === null) {
+            http_response_code(404);
+            echo 'Příspěvek nebyl nalezen.';
+            exit;
+        }
+
+        // 2. Recenzent nesmí hodnotit vlastní článek ani zamítnutý článek (publikovaný hodnotit MŮŽE)
+        if ((int) ($paper['author_id'] ?? 0) === $reviewerId) {
+            http_response_code(403);
+            echo 'Nemůžete hodnotit vlastní příspěvek.';
+            exit;
+        }
+
+        if ($paper['status'] === 'rejected') {
+            http_response_code(403);
+            echo 'Zamítnutý příspěvek již nelze hodnotit.';
+            exit;
+        }
+
+        // 3. Validace rozsahu známek (1–5) a komentáře
         $errors = [];
-
-        // 1. Ověření existence přiřazení a stavu článku (ochrana proti IDOR a úpravě publikovaného článku)
-        $assignment = $this->reviewModel->getReviewAssignmentById($reviewId, $reviewerId);
-        if ($assignment === null) {
-            http_response_code(403);
-            echo 'Toto hodnocení vám nebylo přiřazeno.';
-            exit;
-        }
-
-        if ($assignment['status'] === 'published') {
-            http_response_code(403);
-            echo 'Publikovaný příspěvek již nelze znovu hodnotit.';
-            exit;
-        }
-
-        // 2. Validace rozsahu známek (1–5) a neprázdného komentáře
         foreach ([$originality, $quality, $relevance] as $score) {
             if ($score < 1 || $score > 5) {
                 $errors[] = 'Všechna tři hodnoticí kritéria musí být na škále 1 až 5.';
@@ -96,21 +105,32 @@ class ReviewController
             $errors[] = 'Vyplňte prosím slovní komentář k příspěvku.';
         }
 
-        // 3. Pokud jsou chyby, vykreslíme stránku znovu s chybovou hláškou
+        // 4. Pokud jsou chyby, znovu vykreslíme detail článku i s chybovou hláškou
         if (!empty($errors)) {
-            $assignments = $this->reviewModel->getAssignedPapersForReviewer($reviewerId);
+            $allReviews       = $this->reviewModel->getReviewsByPaper($paperId);
+            $completedReviews = array_filter($allReviews, fn(array $r): bool => $r['reviewed_at'] !== null);
 
-            View::render('reviews/my_reviews', [
-                'title'       => 'Moje recenze',
-                'assignments' => $assignments,
-                'errors'      => $errors,
+            $myReview = null;
+            foreach ($allReviews as $r) {
+                if ((int) ($r['reviewer_id'] ?? 0) === $reviewerId) {
+                    $myReview = $r;
+                    break;
+                }
+            }
+
+            View::render('papers_detail', [
+                'title'    => $paper['title'],
+                'paper'    => $paper,
+                'reviews'  => $completedReviews,
+                'myReview' => $myReview,
+                'errors'   => $errors,
             ]);
             return;
         }
 
-        // 4. Uložení hodnocení a PRG přesměrování
-        $this->reviewModel->submitReview(
-            $reviewId,
+        // 5. Uložení nové recenze nebo aktualizace stávající přes ON DUPLICATE KEY UPDATE
+        $this->reviewModel->upsertOpenReview(
+            $paperId,
             $reviewerId,
             $originality,
             $quality,
@@ -118,7 +138,12 @@ class ReviewController
             $comment
         );
 
-        header('Location: index.php?page=my_reviews&saved=1');
+        // Přesměrování zpět na detail článku (nebo zpět do my_reviews, pokud odeslal z přehledu)
+        $redirect = ($_POST['redirect_to'] ?? '') === 'my_reviews'
+            ? 'index.php?page=my_reviews&saved=1'
+            : 'index.php?page=paper_detail&id=' . $paperId . '&saved=1';
+
+        header('Location: ' . $redirect);
         exit;
     }
 }

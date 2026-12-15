@@ -37,7 +37,8 @@ $page = $_GET['page'] ?? 'home';
 
 // 3. Whitelist routing: map allowed route names to [ControllerClass, 'methodName']
 $routes = [
-    'home'           => [HomeController::class, 'index'], 
+    'home'           => [HomeController::class, 'home'], 
+    'publications'  => [HomeController::class, 'index'], 
     'login'          => [AuthController::class, 'login'],
     'register'       => [AuthController::class, 'register'],
     'logout'         => [AuthController::class, 'logout'],
@@ -53,6 +54,8 @@ $routes = [
     'my_reviews'    => [ReviewController::class, 'myReviews'],
     'review_submit' => [ReviewController::class, 'submit'],
     'admin_assign_reviewer'=> [AdminController::class, 'assignReviewer'],
+    'paper_detail' => [PaperController::class, 'detail'],
+    'admin_decide_paper' => [AdminController::class, 'decidePaper'],
 ];
 
 // 4. Dispatch or return 404

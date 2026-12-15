@@ -1,4 +1,8 @@
 <?php
+
+/**
+ * @var array<string, mixed> $paper
+ */
 use App\Core\View;
 
 $isEdit = isset($paper['id']);

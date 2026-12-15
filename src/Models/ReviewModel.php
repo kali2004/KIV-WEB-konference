@@ -70,16 +70,21 @@ class ReviewModel
      */
     public function getAssignedPapersForReviewer(int $reviewerId): array
     {
-        $sql = "SELECT r.id AS review_id, r.paper_id,
-                       r.score_originality, r.score_quality, r.score_relevance,
-                       r.comment, r.assigned_at, r.reviewed_at,
-                       p.title, p.abstract, p.pdf_original_name, p.status,
-                       u.username AS author_name
+        $sql = "SELECT r.id AS review_id, r.paper_id, r.assigned_by,
+                    r.score_originality, r.score_quality, r.score_relevance,
+                    r.comment, r.assigned_at, r.reviewed_at,
+                    p.title, p.abstract, p.pdf_original_name, p.status,
+                    u.username AS author_name,
+                    admin_u.username AS assigned_by_name
                 FROM reviews r
                 JOIN papers p ON r.paper_id = p.id
                 LEFT JOIN users u ON p.author_id = u.id
+                LEFT JOIN users admin_u ON r.assigned_by = admin_u.id
                 WHERE r.reviewer_id = :reviewer_id
-                ORDER BY r.assigned_at DESC";
+                ORDER BY
+                    (r.assigned_by IS NOT NULL AND r.reviewed_at IS NULL) DESC,
+                    (r.assigned_by IS NOT NULL) DESC,
+                    r.assigned_at DESC";
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':reviewer_id' => $reviewerId]);
@@ -137,4 +142,44 @@ class ReviewModel
 
         return $row ?: null;
     }
+
+    public function upsertOpenReview(int $paperId,int $reviewerId,int $originality,int $quality,int $relevance,string $comment): void 
+    {
+        $sql = "INSERT INTO reviews (
+                    paper_id,
+                    reviewer_id,
+                    score_originality,
+                    score_quality,
+                    score_relevance,
+                    comment,
+                    reviewed_at
+                )
+                VALUES (
+                    :paper_id,
+                    :reviewer_id,
+                    :originality,
+                    :quality,
+                    :relevance,
+                    :comment,
+                    NOW()
+                )
+                ON DUPLICATE KEY UPDATE
+                    score_originality = VALUES(score_originality),
+                    score_quality     = VALUES(score_quality),
+                    score_relevance   = VALUES(score_relevance),
+                    comment           = VALUES(comment),
+                    reviewed_at       = NOW()";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([
+            ':paper_id'    => $paperId,
+            ':reviewer_id' => $reviewerId,
+            ':originality' => $originality,
+            ':quality'     => $quality,
+            ':relevance'   => $relevance,
+            ':comment'     => $comment,
+        ]);
+    }
+
+    
 }

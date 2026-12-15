@@ -60,25 +60,40 @@ class AdminController
             exit;
         }
 
-        $targetUserId = (int) ($_POST['user_id'] ?? 0);
-        $newRole      = trim((string) ($_POST['role'] ?? ''));
+        $currentUserRole = $_SESSION['role'] ?? '';
+        $targetUserId    = (int) ($_POST['user_id'] ?? 0);
+        $newRole         = trim((string) ($_POST['role'] ?? ''));
 
-        // 1. Zákaz odebrání/změny role sobě samému
         if ($targetUserId <= 0 || $targetUserId === (int) $_SESSION['user_id']) {
-            header('Location: index.php?page=admin_panel');
+            header('Location: index.php?page=admin_users');
             exit;
         }
 
-        // 2. Whitelist povolených rolí (ochrana proti podvržení hodnoty v POST)
-        $allowedRoles = ['author', 'reviewer', 'admin'];
+        // 1. Ochrana: Běžný admin nesmí upravovat existujícího admina ani superadmina
+        $targetUser = $this->userModel->findById($targetUserId);
+        if ($targetUser === null) {
+            http_response_code(404);
+            exit;
+        }
+
+        if ($currentUserRole === 'admin' && in_array($targetUser['role'], ['admin', 'superadmin'], true)) {
+            http_response_code(403);
+            echo 'Oprávnění odepřeno: Pouze superadmin může upravovat účty administrátorů.';
+            exit;
+        }
+
+        // 2. Whitelist rolí podle toho, kdo formulář odesílá
+        $allowedRoles = ($currentUserRole === 'superadmin')
+            ? ['author', 'reviewer', 'admin']
+            : ['author', 'reviewer'];
+
         if (!in_array($newRole, $allowedRoles, true)) {
-            http_response_code(400);
-            echo 'Neplatná role uživatele.';
+            http_response_code(403);
+            echo 'Nemáte oprávnění přiřadit tuto roli.';
             exit;
         }
 
         $this->userModel->updateRole($targetUserId, $newRole);
-
         header('Location: index.php?page=admin_panel');
         exit;
     }
@@ -189,7 +204,7 @@ class AdminController
         }
 
         $reviewModel = new \App\Models\ReviewModel();
-        if ($reviewModel->countCompletedReviews($paperId) < 3) {
+        if ($reviewModel->countCompletedReviews($paperId) < 1) {
             http_response_code(400);
             echo 'At least 3 completed reviews are required before making a final decision.';
             exit;

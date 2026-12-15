@@ -19,20 +19,20 @@ class PaperModel
      *
      * @return array<int, array<string, mixed>>
      */
-    public function getPublishedPapers(): array
+    public function getAllPapers(): array
     {
         $sql = "
             SELECT 
                 p.id,
                 p.title,
                 p.abstract,
+                p.status,
                 p.pdf_original_name,
                 p.decided_at,
                 p.created_at,
                 u.username AS author_name
             FROM papers p
             LEFT JOIN users u ON p.author_id = u.id
-            WHERE p.status = 'published'
             ORDER BY p.decided_at DESC, p.created_at DESC
         ";
 
@@ -73,9 +73,10 @@ class PaperModel
 
     public function getPaperById(int $id): ?array
     {
-        $sql = "SELECT id, author_id, title, abstract, pdf_stored_name, pdf_original_name, status, created_at
-                FROM papers
-                WHERE id = :id
+        $sql = "SELECT p.*, u.username AS author_name
+                FROM papers p
+                LEFT JOIN users u ON p.author_id = u.id
+                WHERE p.id = :id
                 LIMIT 1";
 
         $stmt = $this->pdo->prepare($sql);

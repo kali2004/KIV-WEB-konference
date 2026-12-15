@@ -7,6 +7,13 @@ use App\Models\PaperModel;
 
 use finfo;
 
+/**
+ * @var array<string, mixed> $paper
+ * @var array<int, array<string, mixed>> $reviews
+ * @var array<string, mixed>|null $myReview
+ * @var string[] $errors
+ */
+
 class PaperController
 {   
     private PaperModel $paperModel;
@@ -282,5 +289,47 @@ class PaperController
 
         header('Location: index.php?page=my_papers');
         exit;
+    }
+
+    public function detail(): void
+    {
+        $id    = (int) ($_GET['id'] ?? 0);
+        $paper = $this->paperModel->getPaperById($id);
+
+        if ($paper === null) {
+            http_response_code(404);
+            echo 'Příspěvek nenalezen.';
+            exit;
+        }
+
+        $reviewModel = new \App\Models\ReviewModel();
+        $allReviews  = $reviewModel->getReviewsByPaper($id);
+
+        // Zobrazíme jen dokončené recenze (reviewed_at IS NOT NULL)
+        $completedReviews = array_filter(
+            $allReviews,
+            fn(array $r): bool => $r['reviewed_at'] !== null
+        );
+
+        // Najdeme recenzi přihlášeného recenzenta (pokud už článek hodnotil), aby se předvyplnil formulář
+        $currentUserId = (int) ($_SESSION['user_id'] ?? 0);
+        $myReview      = null;
+
+        if ($currentUserId > 0) {
+            foreach ($allReviews as $review) {
+                if ((int) ($review['reviewer_id'] ?? 0) === $currentUserId) {
+                    $myReview = $review;
+                    break;
+                }
+            }
+        }
+
+        View::render('paper_detail', [
+            'title'    => $paper['title'],
+            'paper'    => $paper,
+            'reviews'  => $completedReviews,
+            'myReview' => $myReview,
+            'errors'   => [],
+        ]);
     }
 }

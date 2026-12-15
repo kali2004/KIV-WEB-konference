@@ -1,4 +1,12 @@
-<?php use App\Core\View; ?>
+
+<?php 
+
+/**
+ * @var array<int, array<string, mixed>> $reviewers
+ */
+use App\Core\View; 
+
+?>
 
 <h1 class="mb-4">Manage Papers & Reviews</h1>
 
@@ -8,7 +16,7 @@
     <?php foreach ($papers as $paper): ?>
         <?php
         $assignedIds = array_column($paper['reviews'], 'reviewer_id');
-        $canDecide   = ($paper['completed_count'] >= 3);
+        $canDecide   = ($paper['completed_count'] >= 1);
         ?>
         <div class="card mb-4 shadow-sm">
             <div class="card-header d-flex justify-content-between align-items-center">
@@ -25,7 +33,7 @@
             </div>
 
             <div class="card-body">
-                <h6>Assigned Reviewers (<?= (int) $paper['completed_count'] ?> / 3 completed reviews)</h6>
+                <h6>Assigned Reviewers</h6>
 
                 <?php if (empty($paper['reviews'])): ?>
                     <p class="text-muted small">No reviewers assigned yet.</p>

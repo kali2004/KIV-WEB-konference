@@ -18,7 +18,7 @@ $isAdmin     = in_array($role, ['admin', 'superadmin'], true);
             <div class="collapse navbar-collapse" id="mainNav">
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item">
-                        <a class="nav-link <?= $currentPage === 'home' ? 'active' : '' ?>" href="index.php?page=home">
+                        <a class="nav-link <?= $currentPage === 'home' ? 'active' : '' ?>" href="index.php?page=publications">
                             Publikované příspěvky
                         </a>
                     </li>
