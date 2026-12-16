@@ -47,8 +47,12 @@ use App\Core\View;
                                         <div class="small text-muted"><?= View::e($review['comment']) ?></div>
                                     <?php endif; ?>
                                 </div>
-                                <?php if ($review['score_quality'] !== null): ?>
-                                    <span class="badge bg-success">Score: <?= (int) $review['score_quality'] ?> / 5</span>
+                                <?php
+                                $avgScore = ((int) $review['score_originality'] + (int) $review['score_quality'] + (int) $review['score_relevance']) / 3;;
+                                $avgScore = round($avgScore, 1);
+                                if ($review['score_quality'] !== null): ?>   
+                
+                                    <span class="badge bg-success">Score: <?= $avgScore ?> / 5</span>
                                 <?php else: ?>
                                     <span class="badge bg-warning text-dark">Pending</span>
                                 <?php endif; ?>
@@ -58,7 +62,7 @@ use App\Core\View;
                 <?php endif; ?>
 
                 <div class="d-flex flex-wrap justify-content-between gap-3">
-                    <!-- Assign Reviewer Form -->
+                    <!-- přiřaď reviwera k papíru-->
                     <form action="index.php?page=admin_assign_reviewer" method="POST" class="d-flex gap-2">
                         <input type="hidden" name="paper_id" value="<?= (int) $paper['id'] ?>">
                         <select name="reviewer_id" class="form-select form-select-sm" required>
@@ -74,7 +78,6 @@ use App\Core\View;
                         <button type="submit" class="btn btn-sm btn-outline-primary">Assign</button>
                     </form>
 
-                    <!-- Final Decision Buttons -->
                     <div class="d-flex gap-2">
                         <form action="index.php?page=admin_decide_paper" method="POST">
                             <input type="hidden" name="paper_id" value="<?= (int) $paper['id'] ?>">

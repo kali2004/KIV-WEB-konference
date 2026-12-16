@@ -28,9 +28,22 @@ class PaperController
 
     public function myPapers(): void
     {
-        $papers = $this->paperModel->getPapersByAuthor((int) $_SESSION['user_id']);
+
+        $authorId    = (int) $_SESSION['user_id'];
+        $papers      = $this->paperModel->getPapersByAuthor($authorId);
+        $reviewModel = new \App\Models\ReviewModel();
+
+        foreach ($papers as &$paper) {
+            $allReviews = $reviewModel->getReviewsByPaper((int) $paper['id']);
+            $paper['reviews'] = array_filter(
+                $allReviews,
+                fn(array $r): bool => $r['reviewed_at'] !== null
+            );
+        }
+        unset($paper);
+
         View::render('my_papers', [
-            'title'  => 'Publikované příspěvky',
+            'title'  => 'Moje příspěvky',
             'papers' => $papers,
         ]);
     }

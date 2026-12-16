@@ -38,7 +38,7 @@ $actionUrl = $isEdit
                             id="title"
                             name="title"
                             maxlength="255"
-                            value="<?= View::e($old['title'] ?? $paper['title'] ?? '') ?>"
+                            value="<?= $paper['title'] ?? '' ?>"
                             required
                         >
                     </div>

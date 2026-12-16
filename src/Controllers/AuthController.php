@@ -27,7 +27,7 @@ class AuthController
 
             $old = ['username' => $username, 'email' => $email];
 
-            // 1. Validace vstupů
+            // Validace vstupů
             if ($username === '' || mb_strlen($username) < 3) {
                 $errors[] = 'Uživatelské jméno musí mít alespoň 3 znaky.';
             }
@@ -41,7 +41,7 @@ class AuthController
                 $errors[] = 'Zadaná hesla se neshodují.';
             }
 
-            // 2. Kontrola duplicit v DB (jen pokud prošla základní validace)
+            // Kontrola duplicit v DB (jen pokud prošla základní validace)
             if (empty($errors)) {
                 if ($this->userModel->findByUsername($username) !== null) {
                     $errors[] = 'Toto uživatelské jméno je již obsazené.';
@@ -51,7 +51,7 @@ class AuthController
                 }
             }
             
-            // 3. Uložení uživatele a přesměrování (PRG)
+            // Uložení uživatele a přesměrování (PRG)
             if (empty($errors)) {
                 $hash = password_hash($password, PASSWORD_BCRYPT);
                 $this->userModel->create($username, $email, $hash);
@@ -80,7 +80,7 @@ class AuthController
 
             $user = $this->userModel->findByEmail($email);
 
-            // Ověření existence účtu a hesla najednou (stejná hláška proti enumeraci)
+            // Ověření existence účtu a hesla najednou 
             if ($user === null || !password_verify($password, $user['password_hash'])) {
                 $errors[] = 'Neplatný e-mail nebo heslo.';
             } elseif ((int) $user['is_blocked'] === 1) {

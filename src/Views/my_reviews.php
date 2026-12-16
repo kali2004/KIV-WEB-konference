@@ -18,6 +18,8 @@ use App\Core\View;
         Zatím nemáte žádné přiřazené úkoly ani vlastní recenze.
     </div>
 <?php else: ?>
+
+    <!-- 
     <?php foreach ($assignments as $item): ?>
         <?php
         $isDone     = ($item['reviewed_at'] !== null);

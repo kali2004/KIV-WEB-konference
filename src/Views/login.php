@@ -1,5 +1,7 @@
 <?php use App\Core\View; ?>
 
+
+<!-- login formulář -->
 <div class="row justify-content-center">
     <div class="col-12 col-sm-10 col-md-6 col-lg-5">
         <div class="card shadow-sm">

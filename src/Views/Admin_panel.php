@@ -8,6 +8,8 @@ $isSuperAdmin    = (($_SESSION['role'] ?? '') === 'superadmin');
 
 ?>
 
+
+<!-- vyhledávání uživatelů -->
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <h1 class="mb-0">Správa uživatelů</h1>
 
@@ -27,6 +29,7 @@ $isSuperAdmin    = (($_SESSION['role'] ?? '') === 'superadmin');
     </form>
 </div>
 
+<!-- tabulka uživatelů k nastavení práv a blokování -->
 <?php if (empty($users)): ?>
     <div class="alert alert-info">Nebyli nalezeni žádní uživatelé.</div>
 <?php else: ?>

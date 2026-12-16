@@ -69,7 +69,6 @@ class AdminController
             exit;
         }
 
-        // 1. Ochrana: Běžný admin nesmí upravovat existujícího admina ani superadmina
         $targetUser = $this->userModel->findById($targetUserId);
         if ($targetUser === null) {
             http_response_code(404);
@@ -82,7 +81,7 @@ class AdminController
             exit;
         }
 
-        // 2. Whitelist rolí podle toho, kdo formulář odesílá
+        // povolené role na úpravu uživatelů
         $allowedRoles = ($currentUserRole === 'superadmin')
             ? ['author', 'reviewer', 'admin']
             : ['author', 'reviewer'];
@@ -99,7 +98,7 @@ class AdminController
     }
 
     /**
-     * Zablokuje nebo odblokuje uživatelský účet (pouze přes POST).
+     * Zablokuje nebo odblokuje uživatelský účet 
      */
     public function toggleBlock(): void
     {
@@ -114,13 +113,13 @@ class AdminController
         $targetUserId = (int) ($_POST['user_id'] ?? 0);
         $isBlocked    = (int) ($_POST['is_blocked'] ?? 0);
 
-        // 1. Zákaz zablokování vlastního účtu
+        // Zákaz zablokování vlastního účtu
         if ($targetUserId <= 0 || $targetUserId === (int) $_SESSION['user_id']) {
             header('Location: index.php?page=admin_panel');
             exit;
         }
 
-        // 2. Normalizace hodnoty na striktní 0 nebo 1
+        // Normalizace hodnoty na striktní 0 nebo 1
         $normalizedBlocked = ($isBlocked === 1) ? 1 : 0;
 
         $this->userModel->setBlocked($targetUserId, $normalizedBlocked);
@@ -129,6 +128,9 @@ class AdminController
         exit;
     }
 
+    /**
+     * Získávání papírů na vyobrazení publikací s recenzemi pro admina
+     */
     public function papers(): void
     {
         $this->requireAdmin();
@@ -136,13 +138,13 @@ class AdminController
         $paperModel  = new \App\Models\PaperModel();
         $reviewModel = new \App\Models\ReviewModel();
 
-        $papers    = $paperModel->getAllPapersWithAuthors();
+        $papers = $paperModel->getAllPapersWithAuthors();
         $reviewers = $this->userModel->getActiveReviewers();
 
-        // Attach assigned reviews and completed count to each paper
+        // 
         foreach ($papers as &$paper) {
             $paperId = (int) $paper['id'];
-            $paper['reviews']         = $reviewModel->getReviewsByPaper($paperId);
+            $paper['reviews'] =$reviewModel->getReviewsByPaper($paperId);
             $paper['completed_count'] = $reviewModel->countCompletedReviews($paperId);
         }
         unset($paper);
