@@ -1,6 +1,6 @@
 # Konferenční systém – Správa příspěvků a recenzního řízení
 
-Webová aplikace pro správu vědecké konference, odevzdávání PDF příspěvků a jejich recenzní řízení. Aplikace je napsána v čistém PHP podle architektury **MVC** s využitím (MySQL/MariaDB), **Bootstrap** a **JavaScriptu**.
+Webová aplikace pro správu vědecké konference, odevzdávání PDF příspěvků a jejich recenzní řízení. Aplikace je napsána v čistém PHP podle architektury **MVC** s využitím **PDO**, (MySQL/MariaDB), **Bootstrap** a **JavaScriptu**.
 
 ## Popis adresářové struktury
 
@@ -18,7 +18,7 @@ Webová aplikace pro správu vědecké konference, odevzdávání PDF příspěv
 ├── src/                    # Zdrojové kódy aplikace (PSR-4 namespace App\)
 │   ├── Controllers/        # Řadiče zpracovávající požadavky a oprávnění (RBAC)
 │   │   ├── AdminController.php   # Správa uživatelů, změna rolí, blokace, přiřazování recenzentů, publikování/zamítání
-│   │   ├── AuthController.php    # Registrace, přihlášení (password_verify session_regenerate_id), odhlášení
+│   │   ├── AuthController.php    # Registrace, přihlášení (password_verify, session_regenerate_id), odhlášení
 │   │   ├── HomeController.php    # Úvodní stránka a veřejný přehled publikací
 │   │   ├── PaperController.php   # CRUD operace nad články autora, validace PDF (finfo) a bezpečné stahování (readfile)
 │   │   └── ReviewController.php  # Odesílání a úprava recenzí, přehled přiřazených úkolů recenzenta
@@ -58,7 +58,7 @@ Webová aplikace pro správu vědecké konference, odevzdávání PDF příspěv
 ## Požadavky na prostředí
 PHP 8.1 nebo novější (s rozšířeními pdo_mysql, fileinfo, mbstring)
 MySQL 8.0+ / MariaDB 10.4+
-Webový server Apache (např. XAMPP / Laragon) nebo vestavěný PHP server3.
+Webový server Apache XAMPP nebo vestavěný PHP server.
 
 ## Postup instalace a spuštění
 Vytvoření databáze:
@@ -73,10 +73,12 @@ Přes Apache / XAMPP: Umístěte projekt do htdocs/ a v prohlížeči otevřete 
 
 ## Testovací uživatelské účty
 Všechny testovací účty vytvořené skriptem seed.php mají společné heslo: heslo123
-Superadmin	superadmin@konference.cz	Plná správa včetně jmenování administrátorů
-Admin	admin@konference.cz	Správa uživatelů, přiřazování recenzentů, publikování/zamítání článků
-Recenzent	recenzent1@konference.cz	Plnění přiřazených úkolů a psaní recenzí
-Autor	autor1@konference.cz	Nahrávání, úprava a mazání vlastních příspěvků
+| Role | E-mail | Popis |
+| :--- | :--- | :--- |
+| **Superadmin** | `superadmin@konference.cz` | Plná správa včetně jmenování administrátorů |
+| **Admin** | `admin@konference.cz` | Správa uživatelů, přiřazování recenzentů, publikování/zamítání článků |
+| **Recenzent** | `recenzent1@konference.cz` | Plnění přiřazených úkolů a psaní recenzí |
+| **Autor** | `autor1@konference.cz` | Nahrávání, úprava a mazání vlastních příspěvků |
 
 ## Externí služby
 Aplikace nevyužívá žádné placené ani přihlášením chráněné externí služby. Bootstrap 5 (CSS/JS) je načítán přes veřejné CDN (cdn.jsdelivr.net), nejsou tedy vyžadovány žádné externí přístupové údaje ani API klíče.
