@@ -53,7 +53,9 @@ Webová aplikace pro správu vědecké konference, odevzdávání PDF příspěv
 ├── README.md               
 └── seed.php                # Skript pro naplnění databáze testovacími daty a ukázkovými PDF
 
-2. Požadavky na prostředí
+```
+
+## Požadavky na prostředí
 PHP 8.1 nebo novější (s rozšířeními pdo_mysql, fileinfo, mbstring)
 MySQL 8.0+ / MariaDB 10.4+
 Webový server Apache (např. XAMPP / Laragon) nebo vestavěný PHP server3.
@@ -64,14 +66,15 @@ V souboru config/database.php upravte přístupové údaje podle vašeho lokáln
 Naplnění testovacími daty:
 V kořenovém adresáři projektu spusťte v terminálu skript:php seed.php
 
-Spuštění webu:
+## Spuštění webu:
 Přes Apache / XAMPP: Umístěte projekt do htdocs/ a v prohlížeči otevřete http://localhost/<nazev-slozky>/public/.
 
-Testovací uživatelské účty
+## Testovací uživatelské účty
 Všechny testovací účty vytvořené skriptem seed.php mají společné heslo: heslo123
 Superadmin	superadmin@konference.cz	Plná správa včetně jmenování administrátorů
 Admin	admin@konference.cz	Správa uživatelů, přiřazování recenzentů, publikování/zamítání článků
 Recenzent	recenzent1@konference.cz	Plnění přiřazených úkolů a psaní recenzí
 Autor	autor1@konference.cz	Nahrávání, úprava a mazání vlastních příspěvků
 
-Externí službyAplikace nevyužívá žádné placené ani přihlášením chráněné externí služby. Bootstrap 5 (CSS/JS) je načítán přes veřejné CDN (cdn.jsdelivr.net), nejsou tedy vyžadovány žádné externí přístupové údaje ani API klíče.
+## Externí služby
+Aplikace nevyužívá žádné placené ani přihlášením chráněné externí služby. Bootstrap 5 (CSS/JS) je načítán přes veřejné CDN (cdn.jsdelivr.net), nejsou tedy vyžadovány žádné externí přístupové údaje ani API klíče.
