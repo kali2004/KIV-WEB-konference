@@ -59,7 +59,9 @@ Webová aplikace pro správu vědecké konference, odevzdávání PDF příspěv
 PHP 8.1 nebo novější (s rozšířeními pdo_mysql, fileinfo, mbstring)
 MySQL 8.0+ / MariaDB 10.4+
 Webový server Apache (např. XAMPP / Laragon) nebo vestavěný PHP server3.
-Postup instalace a spuštěníVytvoření databáze:
+
+## Postup instalace a spuštění
+Vytvoření databáze:
 Vytvořte prázdnou databázi (např. konference s kódováním utf8mb4_unicode_ci) a naimportujte do ní soubor sql/scheme.sql (např. přes phpMyAdmin nebo příkazovou řádku).
 Nastavení připojení k databázi:
 V souboru config/database.php upravte přístupové údaje podle vašeho lokálního prostředí (host, dbname, user, pass).
