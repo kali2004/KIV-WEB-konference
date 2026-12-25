@@ -19,7 +19,7 @@ use App\Core\View;
     </div>
 <?php else: ?>
 
-    <!-- 
+    
     <?php foreach ($assignments as $item): ?>
         <?php
         $isDone     = ($item['reviewed_at'] !== null);

@@ -161,7 +161,7 @@ class ReviewModel
                     :quality,
                     :relevance,
                     :comment,
-                    NOW()
+                    NOW()   
                 )
                 ON DUPLICATE KEY UPDATE
                     score_originality = VALUES(score_originality),

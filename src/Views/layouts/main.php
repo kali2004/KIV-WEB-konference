@@ -1,4 +1,10 @@
 <?php use App\Core\View;
+
+/**
+ * @var string $content
+ * @var string|null $title
+ */
+
 ?>
 <!DOCTYPE html>
 <html lang="cs">
